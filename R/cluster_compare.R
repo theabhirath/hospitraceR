@@ -279,6 +279,8 @@ adjusted_mutual_information <- function(clusters1, clusters2) {
 #' @param converts_without_assigned_source A logical value indicating
 #'   whether to include singleton converts -- patients counted as converts that have no assigned
 #'   source in the lookup -- in the comparison, recording them with no source.
+#' @param debug A logical value. If `TRUE`, warn (and print the patients involved) when the smaller
+#'   set of converts is not a subset of the larger one.
 #'
 #' @return A numeric value between 0 and 1 representing the fraction of convert
 #'   patients whose source (index, weak index, or multiply-colonized index) is the
@@ -356,6 +358,8 @@ fraction_convert_same_source <- function(
 #' @param converts_without_assigned_source A logical value indicating
 #'   whether to include singleton converts -- patients counted as converts that have no assigned
 #'   source in the lookup -- in the comparison, recording them with no source.
+#' @param debug A logical value. If `TRUE`, warn (and print the patients involved) when the smaller
+#'   set of converts is not a subset of the larger one.
 #'
 #' @return A numeric value between 0 and 1 representing the fraction of convert
 #'   patients whose source (index, weak index, or multiply-colonized index) is the
