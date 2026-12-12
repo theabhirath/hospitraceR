@@ -93,6 +93,8 @@ clusters, and categorizing clusters by epidemiological patterns.
   : Summarize isolate overlap within each cluster
 - [`fraction_convert_events_with_overlap()`](https://theabhirath.github.io/hospitraceR/reference/fraction_convert_events_with_overlap.md)
   : Calculate the fraction of convert events with overlap
+- [`pooled_convert_overlap()`](https://theabhirath.github.io/hospitraceR/reference/pooled_convert_overlap.md)
+  : Pooled convert patients with overlap across clusters
 - [`categorize_cluster_overlap()`](https://theabhirath.github.io/hospitraceR/reference/categorize_cluster_overlap.md)
   : Categorize cluster overlap
 - [`flatten_cluster_overlap_categorization()`](https://theabhirath.github.io/hospitraceR/reference/flatten_cluster_overlap_categorization.md)

@@ -41,6 +41,7 @@
 <url><loc>https://theabhirath.github.io/hospitraceR/reference/intra_cluster_duration_metrics.html</loc></url>
 <url><loc>https://theabhirath.github.io/hospitraceR/reference/isolate_isolate_overlap.html</loc></url>
 <url><loc>https://theabhirath.github.io/hospitraceR/reference/isolate_isolate_sequential_overlap.html</loc></url>
+<url><loc>https://theabhirath.github.io/hospitraceR/reference/pooled_convert_overlap.html</loc></url>
 <url><loc>https://theabhirath.github.io/hospitraceR/reference/remap_cluster_values.html</loc></url>
 <url><loc>https://theabhirath.github.io/hospitraceR/reference/remove_node_from_clusters.html</loc></url>
 <url><loc>https://theabhirath.github.io/hospitraceR/reference/remove_singleton_clusters.html</loc></url>

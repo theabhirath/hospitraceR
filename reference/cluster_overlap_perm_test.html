@@ -139,12 +139,15 @@ classified to be a part of multi-patient clusters.</p></dd>
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
     <p>A list containing:</p><ul><li><p><code>observed</code>: A matrix with one row per trace type (facility, floor, room,
 seq_facility, seq_floor, seq_room) and columns <code>n_overlap</code> (converts with overlap) and
-<code>n_converts</code> (converts), each summed over the tested clusters</p></li>
+<code>n_converts</code> (converts), pooled over the tested clusters. Converts are counted once per
+patient (see <code><a href="pooled_convert_overlap.html">pooled_convert_overlap()</a></code>), not per isolate or per cluster.
+A sequential row counts only the converts without a concurrent overlap explanation at the
+same level (e.g. <code>seq_room</code> covers converts with no concurrent <code>room</code> overlap)</p></li>
 <li><p><code>permuted</code>: A numeric array of dimensions (trace type, count, nperm) holding the same
 two sums for every permutation</p></li>
 <li><p><code>valid_clusters</code>: A numeric vector of the cluster IDs tested — those with more than one
 patient, plus the single-patient acquisition clusters when <code>include_singleton_acq</code> is TRUE</p></li>
-</ul><p>The pooled, convert-weighted overlap fraction is <code>n_overlap / n_converts</code>; summing the counts
+</ul><p>The pooled, patient-weighted overlap fraction is <code>n_overlap / n_converts</code>; summing the counts
 across sequence types before dividing pools them further.</p>
 <p>A permutation whose cluster assignment strands (capacity too concentrated to place
 every patient) stops the whole test with an error.</p>

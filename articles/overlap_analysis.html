@@ -186,15 +186,22 @@ for that “somewhere”.</p>
 patient-by-date trace matrix (here <code>facility_trace</code>, marking
 which facility each patient was in on each day) and, for every ordered
 donor-recipient pair, counts the days on which the two patients were in
-the same place. The window it searches runs from the donor’s previous
-surveillance date up to the recipient’s collection date — the period
-during which the donor could plausibly have transmitted to the recipient
-before the recipient’s positive isolate was collected.</p>
+the same place. The window it searches runs from the later of the
+donor’s previous surveillance date and the recipient’s last negative
+screen, up to the recipient’s collection date. A recipient known to be
+negative on a given day was not yet colonized then, so contact before
+that screen cannot explain its positive isolate and is not counted —
+except within <code>grace_days</code> (3 by default) of the screen,
+since a colonization acquired just before a swab may not yet be
+detectable. A pair must also share a location on at least
+<code>min_overlap_days</code> days (2 by default), so that a same-day
+bed turnover — one patient leaving and another arriving, which the daily
+trace records as both being present — is not taken as contact.</p>
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">iso_overlap</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/isolate_isolate_overlap.html">isolate_isolate_overlap</a></span><span class="op">(</span><span class="va">isolate_lookup</span>, <span class="va">facility_trace</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">iso_overlap</span><span class="op">)</span></span>
 <span><span class="co">#&gt;   iso_donor iso_recipient overlap_days</span></span>
-<span><span class="co">#&gt; 1       102           105            1</span></span>
+<span><span class="co">#&gt; 1       102           105            0</span></span>
 <span><span class="co">#&gt; 2       102           109            8</span></span>
 <span><span class="co">#&gt; 3       102            10            2</span></span>
 <span><span class="co">#&gt; 4       102           112           24</span></span>
@@ -205,9 +212,13 @@ co-located at the same time.
 <code><a href="../reference/isolate_isolate_sequential_overlap.html">isolate_isolate_sequential_overlap()</a></code> instead captures
 <em>indirect</em> overlap, where the recipient later occupies a location
 the donor had been in earlier — a possible environmental or intermediary
-route. Pairs with any concurrent co-location are excluded from the
-sequential count, so the two notions do not double-count the same
-contact.</p>
+route. Only the recipient’s days after its last negative screen count,
+while the donor’s occupancy counts from its own window start, since a
+location can stay contaminated after the donor leaves. The sequential
+count is a pure pair-level number;
+<code><a href="../reference/cluster_overlap_perm_test.html">cluster_overlap_perm_test()</a></code> evaluates it only for the
+converts that have no concurrent explanation at the same level, so the
+two notions do not double-count the same acquisition.</p>
 </div>
 <div class="section level2">
 <h2 id="from-isolate-pairs-to-cluster-explanations">From isolate pairs to cluster explanations<a class="anchor" aria-label="anchor" href="#from-isolate-pairs-to-cluster-explanations"></a>
@@ -238,13 +249,13 @@ result:</p>
 <span><span class="co">#&gt;                                  inexplicable </span></span>
 <span><span class="co">#&gt;                                             2 </span></span>
 <span><span class="co">#&gt;                          missing-intermediate </span></span>
-<span><span class="co">#&gt;                                             6 </span></span>
+<span><span class="co">#&gt;                                             7 </span></span>
 <span><span class="co">#&gt;                                missing-source </span></span>
 <span><span class="co">#&gt;                                             4 </span></span>
 <span><span class="co">#&gt; multiply-colonized-index-missing-intermediate </span></span>
 <span><span class="co">#&gt;                                             1 </span></span>
 <span><span class="co">#&gt;                            patient-to-patient </span></span>
-<span><span class="co">#&gt;                                            17 </span></span>
+<span><span class="co">#&gt;                                            16 </span></span>
 <span><span class="co">#&gt;                 weak-index-patient-to-patient </span></span>
 <span><span class="co">#&gt;                                             1</span></span></code></pre></div>
 <p>Most multi-patient clusters fall into the explained
@@ -259,17 +270,26 @@ transmission.</p>
 <code><a href="../reference/fraction_convert_events_with_overlap.html">fraction_convert_events_with_overlap()</a></code> reduces the
 cluster-level overlaps to the fraction of <em>convert events</em>
 (previous-negative patients who then turned positive) that have an
-overlap explanation. It returns the per-cluster fractions, but also
-carries the per-cluster numerator (<code>n_overlap</code>) and
-denominator (<code>n_converts</code>) as attributes, so that clusters
-can be pooled by their number of converts rather than averaged as
-equal-weight fractions:</p>
+overlap explanation. Convert events are counted per patient, not per
+isolate: a patient with several sequenced isolates (e.g. two genomes
+from one culture) is one event, explained if any of those isolates is.
+It returns the per-cluster fractions, carrying the per-cluster numerator
+(<code>n_overlap</code>) and denominator (<code>n_converts</code>) as
+attributes. To summarize across clusters,
+<code><a href="../reference/pooled_convert_overlap.html">pooled_convert_overlap()</a></code> counts each convert patient once
+over all clusters — even when their genomes fall in more than one
+cluster — rather than averaging the per-cluster fractions as if each
+cluster weighed the same:</p>
 <div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">convert_overlap</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/fraction_convert_events_with_overlap.html">fraction_convert_events_with_overlap</a></span><span class="op">(</span><span class="va">cluster_overlap</span>, <span class="va">isolate_lookup</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">convert_overlap</span><span class="op">)</span></span>
+<span><span class="co">#&gt;         5         7         9        10        12        14 </span></span>
+<span><span class="co">#&gt; 1.0000000        NA 0.5000000 1.0000000        NA 0.3333333</span></span>
 <span></span>
-<span><span class="co"># convert-weighted pooled fraction across all clusters</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/attr.html" class="external-link">attr</a></span><span class="op">(</span><span class="va">convert_overlap</span>, <span class="st">"n_overlap"</span><span class="op">)</span><span class="op">)</span> <span class="op">/</span> <span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/attr.html" class="external-link">attr</a></span><span class="op">(</span><span class="va">convert_overlap</span>, <span class="st">"n_converts"</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="co">#&gt; [1] 0.8157895</span></span></code></pre></div>
+<span><span class="co"># patient-weighted pooled fraction across all clusters</span></span>
+<span><span class="va">pooled</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/pooled_convert_overlap.html">pooled_convert_overlap</a></span><span class="op">(</span><span class="va">cluster_overlap</span>, <span class="va">isolate_lookup</span><span class="op">)</span></span>
+<span><span class="va">pooled</span><span class="op">[[</span><span class="st">"n_overlap"</span><span class="op">]</span><span class="op">]</span> <span class="op">/</span> <span class="va">pooled</span><span class="op">[[</span><span class="st">"n_converts"</span><span class="op">]</span><span class="op">]</span></span>
+<span><span class="co">#&gt; [1] 0.8474576</span></span></code></pre></div>
 </div>
 <div class="section level2">
 <h2 id="is-the-overlap-more-than-chance">Is the overlap more than chance?<a class="anchor" aria-label="anchor" href="#is-the-overlap-more-than-chance"></a>

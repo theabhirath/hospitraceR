@@ -88,8 +88,12 @@ A list containing:
 
 - `observed`: A matrix with one row per trace type (facility, floor,
   room, seq_facility, seq_floor, seq_room) and columns `n_overlap`
-  (converts with overlap) and `n_converts` (converts), each summed over
-  the tested clusters
+  (converts with overlap) and `n_converts` (converts), pooled over the
+  tested clusters. Converts are counted once per patient (see
+  [`pooled_convert_overlap()`](https://theabhirath.github.io/hospitraceR/reference/pooled_convert_overlap.md)),
+  not per isolate or per cluster. A sequential row counts only the
+  converts without a concurrent overlap explanation at the same level
+  (e.g. `seq_room` covers converts with no concurrent `room` overlap)
 
 - `permuted`: A numeric array of dimensions (trace type, count, nperm)
   holding the same two sums for every permutation
@@ -98,7 +102,7 @@ A list containing:
   with more than one patient, plus the single-patient acquisition
   clusters when `include_singleton_acq` is TRUE
 
-The pooled, convert-weighted overlap fraction is
+The pooled, patient-weighted overlap fraction is
 `n_overlap / n_converts`; summing the counts across sequence types
 before dividing pools them further.
 
