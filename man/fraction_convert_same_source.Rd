@@ -37,6 +37,9 @@ patient_id, genome_id, surv_date, result.}
 \item{converts_without_assigned_source}{A logical value indicating
 whether to include singleton converts -- patients counted as converts that have no assigned
 source in the lookup -- in the comparison, recording them with no source.}
+
+\item{debug}{A logical value. If \code{TRUE}, warn (and print the patients involved) when the smaller
+set of converts is not a subset of the larger one.}
 }
 \value{
 A numeric value between 0 and 1 representing the fraction of convert
