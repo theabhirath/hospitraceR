@@ -60,6 +60,11 @@ fraction_convert_same_source(
   patients counted as converts that have no assigned source in the
   lookup – in the comparison, recording them with no source.
 
+- debug:
+
+  A logical value. If `TRUE`, warn (and print the patients involved)
+  when the smaller set of converts is not a subset of the larger one.
+
 ## Value
 
 A numeric value between 0 and 1 representing the fraction of convert
